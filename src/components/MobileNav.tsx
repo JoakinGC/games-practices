@@ -1,61 +1,29 @@
-import * as Dialog from "@radix-ui/react-dialog";
-import { HamburgerMenuIcon, Cross2Icon } from "@radix-ui/react-icons";
-import { navLinks } from "../constants";
-import { Link } from "react-router-dom";
-import "../styles/MobileNav.css";
+import * as Dialog from '@radix-ui/react-dialog'
+import { HamburgerMenuIcon, Cross2Icon } from '@radix-ui/react-icons'
+import { NavLink } from 'react-router-dom'
+import { navLinks } from '../constants'
+import '../styles/MobileNav.css'
 
-type Props = {
-  currentPath?: string;
-};
-
-const MobileNav = ({ currentPath = "" }: Props) => (
-  <section className="md:hidden">
+const MobileNav = () => (
   <Dialog.Root>
-    <Dialog.Trigger asChild>
-      <button className="MobileNav-trigger" aria-label="Abrir menú">
-        <HamburgerMenuIcon />
-      </button>
-    </Dialog.Trigger>
+    <Dialog.Trigger className="MobileNav-trigger" aria-label="Abrir menú"><HamburgerMenuIcon /></Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="MobileNavSheet-overlay" />
-      <Dialog.Content className="MobileNavSheet-content">
+      <Dialog.Content className="MobileNavSheet-content" aria-describedby={undefined}>
         <div className="MobileNavSheet-header">
-          <Dialog.Close asChild>
-            <button className="MobileNavSheet-close" aria-label="Cerrar menú">
-              <Cross2Icon />
-            </button>
-          </Dialog.Close>
+          <Dialog.Title className="MobileNavSheet-title">Menú</Dialog.Title>
+          <Dialog.Close className="MobileNavSheet-close" aria-label="Cerrar menú"><Cross2Icon /></Dialog.Close>
         </div>
-
         <nav className="MobileNavSheet-nav">
-          {navLinks.map((item,i) => {
-            const isActive = currentPath.toLowerCase() === item.route.toLowerCase();
-            return (
-              <Dialog.Close asChild key={item.route}>
-                <Link
-                  to={item.route}
-                  key={i}
-                  className={`MobileNavSheet-link ${isActive ? "is-active" : ""}`}
-                >
-                  {item.label}
-                </Link>
-              </Dialog.Close>
-            );
-          })}
-
-          <Dialog.Close asChild>
-                <Link
-                  to={"/sign-in"}
-                  className="MobileNavSheet-link"
-                >
-                  Sing In
-                </Link>
-              </Dialog.Close>
+          {navLinks.map((l) => (
+            <Dialog.Close asChild key={l.route}>
+              <NavLink to={l.route} end className={({ isActive }) => `MobileNavSheet-link ${isActive ? 'is-active' : ''}`}>{l.label}</NavLink>
+            </Dialog.Close>
+          ))}
         </nav>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>
-  </section>
-);
+)
 
-export default MobileNav;
+export default MobileNav

@@ -1,0 +1,58 @@
+.j0 { --jugador: var(--j0); } .j1 { --jugador: var(--j1); } .j2 { --jugador: var(--j2); } .j3 { --jugador: var(--j3); }
+.ficha { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--jugador); flex: none; }
+
+.preparar { max-width: 640px; }
+.preparar form { display: flex; flex-direction: column; gap: 1.25rem; }
+.reglas { margin: 0; padding-left: 1.2rem; color: var(--c-text-2); display: grid; gap: 0.35rem; }
+.rival { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.guardada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1rem; border-radius: 12px; background: var(--c-panel); }
+
+.conquista { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
+.mapa { width: 100%; height: auto; display: block; }
+.comunidad { fill: var(--jugador); stroke: var(--c-bg); stroke-width: 1.5; transition: fill 0.4s, opacity 0.2s; outline: none; }
+.eligiendo .comunidad { opacity: 0.4; }
+.eligiendo .comunidad.activo { opacity: 0.85; cursor: pointer; }
+.eligiendo .comunidad.atacable { opacity: 1; }
+.comunidad.activo:hover, .comunidad:focus-visible { stroke: #fff; stroke-width: 3; }
+.mapa .comunidad.seleccion { opacity: 1; stroke: #fff; stroke-width: 4; }
+.rutas path { stroke: var(--c-accent); stroke-width: 2; stroke-dasharray: 5 6; fill: none; }
+.recuadro { fill: none; stroke: var(--c-line); }
+.etiquetas { pointer-events: none; }
+.etiquetas text { text-anchor: middle; font-size: 14px; font-weight: 600; fill: var(--c-text-dark); }
+.etiquetas .fuera text { fill: #fff; }
+.etiquetas circle { fill: none; stroke: var(--c-text-dark); stroke-width: 1.2; }
+.etiquetas circle.lleno { fill: var(--c-text-dark); }
+.etiquetas .fuera circle { stroke: #fff; } .etiquetas .fuera circle.lleno { fill: #fff; }
+
+.panel { display: flex; flex-direction: column; gap: 1rem; }
+.jugadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.jugadores li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 4.5rem; align-items: center; gap: 0.6rem; padding: 0.45rem 0.7rem; border: 2px solid transparent; border-radius: 10px; background: var(--c-panel); font-size: 0.92rem; }
+.jugadores li strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jugadores li span { text-align: right; font-variant-numeric: tabular-nums; color: var(--c-text-2); }
+.jugadores .activo { border-color: var(--jugador); }
+.jugadores .fuera { opacity: 0.5; }
+.acciones, .final { display: flex; flex-direction: column; gap: 0.75rem; }
+.acciones .btn { align-self: flex-start; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { display: flex; align-items: center; gap: 0.4rem; min-height: 36px; padding: 0.25rem 0.7rem; border: 1px solid var(--c-line); border-radius: 999px; background: transparent; font-size: 0.88rem; cursor: pointer; }
+.chip:hover { border-color: var(--jugador); background: var(--c-panel); }
+.historial h2 { font-size: 1rem; }
+.historial ul { list-style: none; margin: 0.3rem 0 0; padding: 0; color: var(--c-text-2); font-size: 0.9rem; }
+.enlace { align-self: flex-start; padding: 0.3rem 0; border: 0; background: none; color: var(--c-accent); text-decoration: underline; cursor: pointer; }
+
+.modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 1.5rem)); max-height: calc(100vh - 1.5rem); overflow-y: auto; padding: 1.25rem; border-radius: 16px; background: var(--c-bg-2); border: 1px solid var(--c-line); z-index: 1000; }
+.modal-titulo { margin-bottom: 0.5rem; }
+.pregunta { display: flex; flex-direction: column; gap: 0.8rem; }
+.pregunta-meta { display: flex; justify-content: space-between; color: var(--c-text-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.urge { color: var(--c-warn); font-weight: 700; }
+.barra { height: 6px; border-radius: 3px; background: var(--c-bg); overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--c-btn); transition: width 1s linear; }
+.pregunta-texto { font-size: 1.15rem; font-weight: 600; }
+.respuestas { display: grid; gap: 0.5rem; }
+.respuesta { padding: 0.65rem 0.9rem; text-align: left; border: 2px solid var(--c-line); border-radius: 10px; background: var(--c-panel); cursor: pointer; }
+.respuesta:hover:not(:disabled) { border-color: var(--c-accent); }
+.respuesta:disabled { cursor: default; }
+.respuesta.bien { border-color: var(--c-success); background: #14503f; }
+.respuesta.mal { border-color: var(--c-warn); background: #5e2436; }
+.respuesta.apagada { opacity: 0.55; }
+@media (max-width: 900px) { .conquista { grid-template-columns: minmax(0, 1fr); } .etiquetas text { font-size: 17px; } }

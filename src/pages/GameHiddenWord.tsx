@@ -1,165 +1,118 @@
-import { useEffect, useState,useCallback, useRef,use } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PALABRAS } from '../datos/palabras'
+import { marcarVistos, registrarPartida, vecesVisto } from '../db/db'
+import { elegirMenosVistos } from '../lib/azar'
+import { useJugador } from '../context/jugador'
+import { num } from '../constants'
+import {
+  DIFICULTADES, empezarAJugar, nuevaPartidaHW, numCartas, segundosMemoria, siguienteRonda, taparFallo, tocarCarta,
+  type Dificultad, type EstadoHW,
+} from '../juegos/hiddenWords'
 import '../styles/GameHideWords.css'
-import CardContainer from '../components/CardContainer'
-import Watch from '../components/Watch'
-import { ramdomWords } from '../constants'
-import type { PropsCard } from '../types'
-import { UserContext } from '../context/userContex'
+
+function CuentaAtras({ segundos, alAcabar }: { segundos: number; alAcabar: () => void }) {
+  const [quedan, setQuedan] = useState(segundos)
+  useEffect(() => {
+    if (quedan <= 0) { alAcabar(); return }
+    const t = setTimeout(() => setQuedan(quedan - 1), 1000)
+    return () => clearTimeout(t)
+  }, [quedan, alAcabar])
+  return <p className="objetivo">Memoriza las cartas: <strong>{quedan}</strong></p>
+}
 
 function GameHiddenWord() {
-  const [togleButton, setTogleButton] = useState({stateDisabled:false, stateMessage:false})
-  const [watch, setWatch] = useState({seconds:0,minutes:0})
-  const [words, setWords] = useState(ramdomWords)
-  const [wordSelected, setWordSelected] = useState<Array<PropsCard>|null>(null)
-  const refWatch = useRef<any>(null);
-  const {name,score,updateScore} = use(UserContext);
-  const [resultScore, setResultScore] = useState(0)
-  const [targetWord, setTargetWord] = useState<null|PropsCard>(null)
-  
+  const jugador = useJugador()
+  const [dificultad, setDificultad] = useState<Dificultad>('normal')
+  const [e, setE] = useState<EstadoHW | null>(null)
+  const [empezar] = useState(() => () => setE((p) => p && empezarAJugar(p)))
 
-
-  const setStateWord = useCallback(({stateViewWord,word,stateAnimationWord}:{stateViewWord:boolean,word:PropsCard,stateAnimationWord:boolean}) =>{
-    setWords((prev) => prev.map((e) =>{
-      const updateWord:PropsCard = (word&&e.id===word.id)
-       ? {...e,state:stateViewWord,wasSuccessful:stateAnimationWord}
-       : {...e} 
-
-        console.log(word.id);
-        
-        console.log(updateWord)
-        //console.log(e.id==word?.id)
-        //console.log(word?.id)
-        //console.log(e.id)
-       //console.log(word)
-       
-
-      return updateWord
-    }))
-    //console.log(words)
-  },[])
-
-  const resetGame = useCallback(() =>{
-    setResultScore(0)
-    setWordSelected(null)
-    setTargetWord(null)
-    setStateAllWords({state:false})
-    setWatch({minutes:0,seconds:0})
-    setTogleButton(prev => ({...prev, stateMessage: false}))
-  },[togleButton])
-
-
-  const checkWordSelected = useCallback(({ word }: { word: PropsCard }) => {
-  if (!targetWord) return;
-
-  if (word.id === targetWord.id) {
-    setStateWord({ stateViewWord: true, word,stateAnimationWord:false});
-    setResultScore(prev => prev + 1);
-
-    setWordSelected(prev => {
-      const updated = prev ? [...prev, word] : [word];
-
-      const selectedIds = updated.map(w => w.id);
-      const remainingWords = words.filter(w => !selectedIds.includes(w.id));
-
-      if (remainingWords.length === 0) {
-        alert("¡Completaste todas las palabras!");
-        updateScore({score:resultScore})
-        resetGame();
-        return updated;
-      }
-
-      const next = remainingWords[Math.floor(Math.random() * remainingWords.length)];
-      setTargetWord(next);
-
-      return updated;
-    });
-  } else {
-    
-    setStateWord({ stateViewWord: true, word,stateAnimationWord:true });
-    setTimeout(() => {
-        alert("¡Palabra incorrecta!");
-        resetGame();
-      }, 1000);
+  const sacarPalabras = async (n: number) => {
+    const vistas = await vecesVisto(jugador.id, 'palabra')
+    const palabras = elegirMenosVistos(PALABRAS, n, (p) => vistas[p] ?? 0)
+    await marcarVistos(jugador.id, palabras.map((p) => `palabra:${p}`))
+    return palabras
   }
-}, [targetWord, words, resetGame, setStateWord]);
+  const nueva = async () => {
+    const palabras = await sacarPalabras(numCartas(1))
+    setE(nuevaPartidaHW(crypto.randomUUID(), dificultad, palabras))
+  }
+  const seguir = async () => {
+    if (!e) return
+    const palabras = await sacarPalabras(numCartas(e.ronda + 1))
+    setE((p) => p && siguienteRonda(p, palabras))
+  }
 
-
-
-  const setStateAllWords = useCallback(({state}:{state:boolean}) =>{
-    setWords(ramdomWords.map((e) =>{
-      return {
-        ...e,
-        state,
-      }
-    }))
-  },[])
-
-  const startGame = useCallback(() =>{
-    setTimeout(() => {
-      setTargetWord(() =>{return words[Math.floor(Math.random() * words.length)]})
-    },3000)
-    setWatch({minutes:0,seconds:3})
-    setTogleButton({stateDisabled:!togleButton.stateDisabled,stateMessage:!togleButton.stateMessage})
-  },[])
-
-
-  useEffect(() =>{
-    if(watch.seconds>1)setStateAllWords({state:true})
-    
-  },[watch])
-
-  useEffect(() =>{
-      console.log(wordSelected)
-      //console.log(togleButton);
-      console.log("words: ",words);
-      
-      
-  },[words])
-
+  const fallo = e?.fallo ?? null
   useEffect(() => {
-  if (!togleButton.stateMessage) return;
+    if (fallo === null) return
+    const t = setTimeout(() => setE((p) => p && taparFallo(p)), 1100)
+    return () => clearTimeout(t)
+  }, [fallo])
 
-  refWatch.current = setInterval(() => {
-    setWatch(prev => {
-      if (prev.seconds === 1) {
-        clearInterval(refWatch.current);
-        setStateAllWords({ state: false });
-        setTogleButton({ stateDisabled: false, stateMessage: true });
-        return { minutes: 0, seconds: 0 };
-      }
+  // Se guarda con cada acierto: aunque cierres la pestaña, los puntos ya son tuyos.
+  const { id, puntos = 0, ronda = 1, dificultad: dif } = e ?? {}
+  useEffect(() => {
+    if (!id || !dif || !puntos) return
+    void registrarPartida({ id, perfilId: jugador.id, juego: 'hidden-words', puntos, detalle: `Ronda ${ronda} · ${DIFICULTADES[dif].nombre}` })
+  }, [id, puntos, ronda, dif, jugador.id])
 
-      return { ...prev, seconds: prev.seconds - 1 };
-    });
-  }, 1000);
-
-  return () => clearInterval(refWatch.current);
-}, [togleButton.stateMessage]);
-
-
-  return (
-    <section className="container-gamer">
+  if (!e) return (
+    <section className="pagina hw-inicio">
       <h1>Hidden Words</h1>
-      <h2>{name&&name}</h2>
-    <div className='header-game'>
-      <h2>Score: {resultScore} </h2>
-      <h2>Total Score:{score&&score}</h2>
-    </div>
-      <h3>{(targetWord&&watch.seconds===0)&&targetWord.word}</h3>
-      <Watch
-        minutes={watch.minutes}
-        seconds={watch.seconds}
-      />
-      <CardContainer
-        stateGame={togleButton.stateMessage}
-        words={words}
-        checkfunction={checkWordSelected}
-      />
-      {(togleButton.stateMessage) ? (
-        <button className="btn" disabled={togleButton.stateDisabled} onClick={() =>{resetGame()}}>Reset</button>
-      ):
-      (
-        <button className="btn" onClick={()=>startGame()}>Start</button>
-      )}
+      <p>Mira bien las cartas antes de que se tapen. Después te pediremos las palabras de una en una: toca la carta donde estaba. Las rachas sin fallos dan más puntos.</p>
+      <fieldset className="opciones">
+        <legend>Dificultad</legend>
+        {(Object.keys(DIFICULTADES) as Dificultad[]).map((d) => (
+          <label key={d} className="opcion">
+            <input type="radio" name="dificultad" checked={d === dificultad} onChange={() => setDificultad(d)} />
+            <span><strong>{DIFICULTADES[d].nombre}</strong><small>{DIFICULTADES[d].vidas} vidas · puntos ×{num(DIFICULTADES[d].mult)}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      <button className="btn" onClick={nueva}>Empezar</button>
+    </section>
+  )
+
+  const vidasMax = DIFICULTADES[e.dificultad].vidas
+  return (
+    <section className="pagina">
+      <h1 className="titulo-juego">Hidden Words</h1>
+      <div className="marcador">
+        <span>Ronda <strong>{e.ronda}</strong></span>
+        <span role="img" aria-label={`${e.vidas} vidas`} className="vidas">{'♥'.repeat(e.vidas)}<i>{'♥'.repeat(vidasMax - e.vidas)}</i></span>
+        <span>Racha <strong>{e.racha}</strong></span>
+        <span>Puntos <strong>{num(e.puntos)}</strong></span>
+      </div>
+      <div className="aviso" aria-live="polite">
+        {e.fase === 'memorizar' && <CuentaAtras key={`${e.id}-${e.ronda}`} segundos={segundosMemoria(e.dificultad, e.ronda)} alAcabar={empezar} />}
+        {e.fase === 'jugar' && <p className="objetivo">¿Dónde está <strong>{e.cartas[e.orden[e.paso]].palabra}</strong>?</p>}
+        {e.fase === 'rondaSuperada' && <>
+          <p className="objetivo">¡Ronda {e.ronda} superada!</p>
+          <button className="btn" autoFocus onClick={seguir}>Siguiente ronda</button>
+        </>}
+        {e.fase === 'fin' && <>
+          <p className="objetivo">Fin de la partida: <strong>{num(e.puntos)} puntos</strong></p>
+          <p>Llegaste a la ronda {e.ronda} con una racha máxima de {e.mejorRacha}. Los puntos ya están en tu saldo.</p>
+          <div className="fila">
+            <button className="btn" autoFocus onClick={nueva}>Jugar otra vez</button>
+            <button className="btn btn-sec" onClick={() => setE(null)}>Cambiar dificultad</button>
+            <Link className="btn btn-sec" to="/pixel-art">Canjear puntos</Link>
+          </div>
+        </>}
+      </div>
+      <div className={`cartas n${e.cartas.length}`}>
+        {e.cartas.map((c, i) => {
+          const visible = e.fase === 'memorizar' || e.fase === 'fin' || c.acertada || e.fallo === i
+          const clase = c.acertada ? 'bien' : e.fallo === i ? 'mal' : visible ? 'vista' : ''
+          return (
+            <button key={`${e.ronda}-${i}`} className={`carta ${clase}`} aria-disabled={e.fase !== 'jugar' || c.acertada}
+              aria-label={visible ? c.palabra : `Carta ${i + 1}, tapada`} onClick={() => setE(tocarCarta(e, i))}>
+              {visible ? c.palabra : <span aria-hidden="true">?</span>}
+            </button>
+          )
+        })}
+      </div>
     </section>
   )
 }

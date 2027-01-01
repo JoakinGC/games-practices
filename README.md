@@ -1,69 +1,31 @@
-# React + TypeScript + Vite
+# Room Game
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Dos juegos en React + TypeScript + Vite con los puntos en común:
 
-Currently, two official plugins are available:
+- **Hidden Words**: memoriza las cartas y encuentra las palabras en el orden pedido. Palabras y posiciones al azar, rondas cada vez más difíciles, vidas y rachas.
+- **Conquista España**: juego por turnos sobre el mapa de comunidades. Se ataca y se refuerza respondiendo preguntas de cultura general de España, contra la máquina o con más personas en el mismo dispositivo.
+- **Pixel art**: los puntos se canjean por una versión pixelada de tu foto, que puedes descargar o usar de avatar. La foto no sale del navegador.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## En local
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+No hace falta servidor ni base de datos: todo se guarda en el IndexedDB del navegador (con Dexie). Clerk es opcional; copia `.env.example` a `.env` y pon tu clave para activar el inicio de sesión.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | Qué hace |
+| --- | --- |
+| `npm test` | Pruebas de las reglas, los datos y la base de datos |
+| `npm run build` | Comprueba tipos y genera `dist/` |
+| `npm run mapa` | Regenera `src/datos/mapa.ts` desde es-atlas |
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Dónde está cada cosa
+
+- `src/datos/preguntas.ts`: preguntas. En cada fila: dificultad (1 a 3), texto, respuesta correcta y tres falsas.
+- `src/datos/palabras.ts`: palabras de Hidden Words.
+- `src/juegos/`: reglas de los dos juegos, sin interfaz.
+- `src/db/db.ts`: puntos, partidas, colección y elementos ya vistos.
+
+Mapa: [es-atlas](https://github.com/martgnz/es-atlas) (MIT), con datos del IGN.

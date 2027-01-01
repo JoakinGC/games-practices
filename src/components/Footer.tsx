@@ -1,25 +1,14 @@
-import { Link } from "react-router-dom";
-import "../styles/Footer.css";
+import { Link } from 'react-router-dom'
+import { navLinks } from '../constants'
+import '../styles/Footer.css'
 
-const Footer = () => {
-  return (
-    <footer className="footer">
-      <div className="footer-content">
-        <h3 className="footer-title">Room Game</h3>
-        <ul className="footer-links">
-          <li><Link to="/game">games</Link></li>
-          <li><Link to="/score">Score</Link></li>
-          <li><Link to="/games">Sign in</Link></li>
-        </ul>
-        <div className="footer-socials">
-          <a href="#"><i className="fa-brands fa-facebook"></i></a>
-          <a href="#"><i className="fa-brands fa-instagram"></i></a>
-          <a href="#"><i className="fa-brands fa-twitter"></i></a>
-        </div>
-        <p className="footer-copy">&copy; 2025 Room Game. All rights reserved.</p>
-      </div>
-    </footer>
-  )
-}
+const Footer = () => (
+  <footer className="footer">
+    <ul className="footer-links">
+      {navLinks.map((l) => <li key={l.route}><Link to={l.route}>{l.label}</Link></li>)}
+    </ul>
+    <p className="footer-copy">Room Game · Mapa: es-atlas (datos del IGN)</p>
+  </footer>
+)
 
-export default Footer;
+export default Footer
