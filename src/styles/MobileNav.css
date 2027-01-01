@@ -1,9 +1,3 @@
-
-button{
-  background-color: rgba(255,255,255,0.03);
-  color: white;
-}
-
 .MobileNav-trigger {
   all: unset;
   display: inline-flex;
@@ -52,8 +46,9 @@ button{
 
 .MobileNavSheet-header {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 2rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
 }
 
 .MobileNavSheet-close {
@@ -86,7 +81,6 @@ button{
   border-radius: 8px;
   font-size: 1.1rem;
   font-weight: 600;
-  margin-left: 0.75rem;
   color: var(--c-text);
   text-decoration: none;
   background: rgba(255, 255, 255, 0.03);
@@ -101,8 +95,6 @@ button{
 .MobileNavSheet-link.is-active {
   background: rgba(37, 99, 235, 0.35);
   color: var(--c-btn-hover);
-  box-shadow: 0 0 12px var(--c-accent-glow);
-  text-shadow: 0 0 8px var(--c-accent-glow);
 }
 
 @keyframes fadeIn {
@@ -129,3 +121,5 @@ button{
     border-left: none;
   }
 }
+
+.MobileNavSheet-title { margin: 0; font-size: 1.2rem; }

@@ -1,0 +1,18 @@
+.taller { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: start; }
+.lienzo { position: relative; aspect-ratio: 1; display: grid; place-items: center; text-align: center; border: 2px dashed var(--c-line); border-radius: 12px; overflow: hidden; color: var(--c-text-2); }
+.lienzo p { padding: 1.5rem; }
+.lienzo canvas { width: 100%; height: 100%; }
+.muestra { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6rem; font-weight: 700; color: #fff; opacity: 0.5; transform: rotate(-24deg); pointer-events: none; text-shadow: 0 0 6px #000; }
+.ajustes { display: flex; flex-direction: column; gap: 1.1rem; }
+.ajustes .btn { align-self: flex-start; }
+.encuadre { display: grid; gap: 0.4rem; }
+.encuadre label { display: grid; grid-template-columns: 6rem 1fr; align-items: center; }
+.encuadre input { accent-color: var(--c-btn); width: 100%; }
+.colores { display: flex; }
+.colores b { width: 14px; height: 14px; }
+.estado { min-height: 1.5em; }
+.coleccion { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+.coleccion li { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 12px; background: var(--c-panel); }
+.coleccion canvas { width: 100%; aspect-ratio: 1; }
+.coleccion .btn { width: 100%; padding: 0.4rem; }
+@media (max-width: 700px) { .taller { grid-template-columns: minmax(0, 1fr); } }

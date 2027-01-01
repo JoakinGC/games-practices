@@ -1,36 +1,34 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './styles/index.css'
-import GameHiddenWord from './pages/GameHiddenWord.tsx'
-import { UserContextProvider } from './context/userContex.tsx'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import SingIn from './pages/SingIn.tsx'
-import Score from './pages/Score.tsx'
-import Home from './pages/Home.tsx'
-import Header from './pages/NavBar.tsx'
+import { JugadorProvider } from './context/JugadorProvider'
+import Header from './pages/NavBar'
+import Home from './pages/Home'
+import GameHiddenWord from './pages/GameHiddenWord'
+import Conquista from './pages/Conquista'
+import PixelArtShop from './pages/PixelArtShop'
+import Score from './pages/Score'
+import Footer from './components/Footer'
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-
-
-if (!PUBLISHABLE_KEY) {
-  throw new Error('Add your Clerk Publishable Key to the .env file')
-}
-
+// HashRouter: GitHub Pages no sabe servir rutas internas.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <UserContextProvider>
-      <BrowserRouter>
-        <Header/>
-        <div className="content-main">
-        <Routes>
-          <Route path='/game' element={<GameHiddenWord/>}/>
-          <Route path='/sign-in' element={<SingIn/>}/>
-          <Route path='/score' element={<Score/>}/>
-          <Route index path='/home' element={<Home/>}/>
-
-        </Routes>
-        </div>
-      </BrowserRouter>
-    </UserContextProvider>
+    <JugadorProvider>
+      <HashRouter>
+        <Header />
+        <main className="content-main">
+          <Routes>
+            <Route index element={<Home />} />
+            <Route path="/hidden-words" element={<GameHiddenWord />} />
+            <Route path="/conquista" element={<Conquista />} />
+            <Route path="/pixel-art" element={<PixelArtShop />} />
+            <Route path="/puntos" element={<Score />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+      </HashRouter>
+    </JugadorProvider>
   </StrictMode>,
 )
